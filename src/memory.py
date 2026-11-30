@@ -47,3 +47,13 @@ def add_ai_message(session_id: str, message: str) -> None:
     get_session_history(session_id).add_message(ai_message)
 
 
+def clear_history(session_id: str) -> None:
+    """
+    Deletes every saved message for one Streamlit session.
+    Input: session_id for the chat that should start over.
+    Output: none. The next get_messages call returns an empty list.
+    """
+    if session_id in _session_history:
+        _session_history[session_id].clear()
+
+
