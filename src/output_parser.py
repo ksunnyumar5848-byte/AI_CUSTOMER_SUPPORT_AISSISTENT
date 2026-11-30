@@ -1,6 +1,7 @@
 
 from typing import Literal
 from pydantic import BaseModel ,Field ,ValidationError
+from langchain_core.exceptions import OutputParserException
 from langchain_core.output_parsers import PydanticOutputParser
 
 def supportResponse(BaseModel):
@@ -21,7 +22,7 @@ def supportResponse(BaseModel):
         le=1,
         description="How sure the category is, as a number from 0 to 1 ")
     
-    require_Humman_support:bool=Field(description="When a humman support agent should help the customer ")
+    require_Human_support:bool=Field(description="When a humman support agent should help the customer ")
 
 def create_output_parser()->PydanticOutputParser:
     """ ye mere ko wahi chiz response karge jo mai supportResponse methods mai definde kiya hu 
@@ -45,3 +46,18 @@ def parese_support_response(parser:PydanticOutputParser,model_text)->supportResp
         else:
                 lines = lines[1:]
         text = "\n".join(lines).strip() 
+
+    try:
+         return parser.parse(text)
+    except(OutputParserException,ValidationError,ValueError):
+         return supportResponse(
+              response=(
+                "I am sorry i cloud not prepare the complete ans ",
+                "please try again or human support if need the help "   
+              ),
+              intent="Other",
+              confidance=0,
+              require_Human_support=True
+
+         )
+    
