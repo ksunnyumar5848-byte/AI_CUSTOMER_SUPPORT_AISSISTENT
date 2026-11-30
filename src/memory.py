@@ -25,3 +25,25 @@ def get_message(session_id:str)->list[BaseMessage]:
     return list(get_session_history(session_id).messages)
 
 
+
+def add_user_message(session_id: str, message: str) -> None:
+    """
+    Saves the customer's message in that session's history.
+    Input: session_id, and message, the text the customer typed.
+    Output: none. The history gains one HumanMessage.
+    Example: add_user_message("session-1", "I need a refund") stores that sentence.
+    """
+    human_message = HumanMessage(content=message)
+    get_session_history(session_id).add_message(human_message)
+
+
+def add_ai_message(session_id: str, message: str) -> None:
+    """
+    Saves the chatbot reply in that session's history.
+    Input: session_id, and message, the reply text shown to the customer.
+    Output: none. The history gains one AIMessage.
+    """
+    ai_message = AIMessage(content=message)
+    get_session_history(session_id).add_message(ai_message)
+
+
