@@ -30,3 +30,18 @@ def create_output_parser()->PydanticOutputParser:
 
 
 
+def parese_support_response(parser:PydanticOutputParser,model_text)->supportResponse:
+    """
+    Converts the model's text into a SupportResponse object.
+        Input: parser, and model_text such as JSON with intent "Refund".
+    Output: a SupportResponse, or a safe fallback when the text is invalid or incomplete.
+    """
+    text=model_text.strip()
+
+    if text.startswith("```"):
+        lines = text.splitlines()
+        if lines and lines[-1].strip().startswith("```"):
+                lines = lines[1:-1]
+        else:
+                lines = lines[1:]
+        text = "\n".join(lines).strip() 
