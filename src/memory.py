@@ -18,5 +18,10 @@ def get_session_history(session_id:str)->InMemoryChatMessageHistory:
     return _session_history[session_id]
 
 
+def get_message(session_id:str)->list[BaseMessage]:
+    """
+     in this methods find the user history message 
+    """
+    return list(get_session_history(session_id).messages)
 
 
