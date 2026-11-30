@@ -7,6 +7,14 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
 
 load_dotenv(PROJECT_ROOT / ".env")
+
+
+class ConfigurationError(Exception):
+    """
+    Raised when a required setting in the .env file is missing.
+    The Streamlit page catches it and shows the setup steps.
+    """
+
 def get_Gemini_api_key():
     """
        this methods are the cheak the api key 
