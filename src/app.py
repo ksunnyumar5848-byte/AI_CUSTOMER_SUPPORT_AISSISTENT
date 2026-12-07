@@ -45,3 +45,58 @@ if "messages" not in st.session_state:
     st.session_state.messages = []
 
 session_id = st.session_state.session_id
+
+# ---------- sidebar ----------
+with st.sidebar:
+    st.header("⚙️ Chat Controls")
+    st.caption(f"Session: `{session_id[:8]}`")
+    if st.button("🗑️ Clear chat", use_container_width=True):
+        clear_history(session_id)
+        st.session_state.messages = []
+        st.rerun()
+    st.markdown("---")
+    st.markdown(
+        "Ask about **billing, refunds, technical issues** or general questions. "
+        "If the bot is unsure, it will suggest human support."
+    )
+
+# ---------- main page ----------
+st.title("💬 Customer Support Assistant")
+st.caption("Powered by Gemini + LangChain")
+
+# Show old messages
+for msg in st.session_state.messages:
+    with st.chat_message(msg["role"]):
+        st.markdown(msg["content"])
+        if msg["role"] == "assistant" and msg.get("meta"):
+            render_meta(msg["meta"])
+
+# Chat input
+user_text = st.chat_input("Type your message here...")
+
+if user_text:
+    st.session_state.messages.append({"role": "user", "content": user_text, "meta": None})
+    with st.chat_message("user"):
+        st.markdown(user_text)
+
+    with st.chat_message("assistant"):
+        with st.spinner("Thinking..."):
+            try:
+                result = get_chat_response(session_id, user_text, model=load_model())
+            except Exception as error:
+                st.error(f"Something went wrong: {error}")
+                st.stop()
+
+        reply = pick(result, "response", default="")
+        meta = {
+            "intent": pick(result, "intent", default="Other"),
+            "confidence": float(pick(result, "confidance", "confidence", default=0.0)),
+            "human": bool(
+                pick(result, "require_Human_support", "requires_human_support", default=False)
+            ),
+        }
+
+        st.markdown(reply)
+        render_meta(meta)
+
+    st.session_state.messages.append({"role": "assistant", "content": reply, "meta": meta})
