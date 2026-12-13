@@ -6,7 +6,7 @@ from pathlib import Path
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
 
-load_dotenv(PROJECT_ROOT / ".env")
+load_dotenv(PROJECT_ROOT /".env")
 
 
 class ConfigurationError(Exception):
@@ -27,7 +27,7 @@ def get_Gemini_api_key():
     
     if not api_key:
         sys.exit("in the dot env file not the api key")
-
+    
     return api_key
 
 def get_Gemini_api_model():
@@ -37,7 +37,9 @@ def get_Gemini_api_model():
     suppose you have not the api modal in the .env file 
     then rease a error 
     """
-    model_name=os.getenv("GEMINI_API_MODAL","")
+    model_name=os.getenv("GEMINI_API_MODAL","gemini-3.6-flash")
+
+    print(model_name)
 
     if not model_name:
         sys.exit("you have the not gemini Api modal in the .env file ")

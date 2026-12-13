@@ -4,25 +4,26 @@ from pydantic import BaseModel ,Field ,ValidationError
 from langchain_core.exceptions import OutputParserException
 from langchain_core.output_parsers import PydanticOutputParser
 
-def supportResponse(BaseModel):
+class supportResponse(BaseModel):
     """
     here support the customber support 
     """
     response:str=Field(description="the reply the that what shoud be shown on the customer ")
     intent:Literal[
         "Billing",
-        "Refound",
-        "Genral_Queary",
-        "Technical_Support",
+        "Refund",               # fixed: was "Refound"
+        "Technical Support",    # fixed: was "Technical_Support"
+        "General Inquiry",      # fixed: was "Genral_Queary"
         "Other"
     ]=Field(description="The cetegory  of customer letest Message ")
 
-    confidance:float=Field(
-        gt=0,
+    confidence:float=Field(     # fixed: was "confidance"
+        ge=0,                   # fixed: was gt=0 (fallback uses 0)
         le=1,
         description="How sure the category is, as a number from 0 to 1 ")
     
-    require_Human_support:bool=Field(description="When a humman support agent should help the customer ")
+    requires_human_support:bool=Field(   # fixed: was "require_Human_support"
+        description="When a humman support agent should help the customer ")
 
 def create_output_parser()->PydanticOutputParser:
     """ ye mere ko wahi chiz response karge jo mai supportResponse methods mai definde kiya hu 
@@ -52,12 +53,10 @@ def parese_support_response(parser:PydanticOutputParser,model_text)->supportResp
     except(OutputParserException,ValidationError,ValueError):
          return supportResponse(
               response=(
-                "I am sorry i cloud not prepare the complete ans ",
-                "please try again or human support if need the help "   
+                "I am sorry, I could not prepare the complete answer. "   # fixed: comma removed, so it is one string
+                "Please try again or contact human support if you need help."
               ),
               intent="Other",
-              confidance=0,
-              require_Human_support=True
-
+              confidence=0.0,                 # fixed: name
+              requires_human_support=True     # fixed: name
          )
-    

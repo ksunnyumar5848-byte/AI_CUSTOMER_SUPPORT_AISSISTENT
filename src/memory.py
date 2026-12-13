@@ -3,7 +3,7 @@ from langchain_core.chat_history import InMemoryChatMessageHistory
 
 from langchain_core.messages import AIMessage,BaseMessage, HumanMessage
 
-_session_history:dict["str",InMemoryChatMessageHistory]={
+_session_history:dict[str,InMemoryChatMessageHistory]={
 
 }
 

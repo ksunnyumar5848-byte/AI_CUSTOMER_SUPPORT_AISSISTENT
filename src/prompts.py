@@ -34,10 +34,11 @@ def create_chat_prompt():
    # this is create a humna message through the user 
     Human_Message_prompt=HumanMessagePromptTemplate.from_template("{user_message}")
 
-    ChatPromptTemplate.from_messages(
+    return ChatPromptTemplate.from_messages(
         [
          system_Message_prompt,
+         MessagesPlaceholder(variable_name="history") ,
          Human_Message_prompt,
-         MessagesPlaceholder(variable_name="history")  
+          
         ]
     )
